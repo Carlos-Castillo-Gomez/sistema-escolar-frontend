@@ -26,6 +26,14 @@ export const routes: Routes = [
             (m) => m.RegistroUsuariosScreen,
           ),
       },
+      {
+        path: 'registro-usuarios/:rol/:id',
+        canMatch: [publicRegisterMatch],
+        loadComponent: () =>
+          import('./screens/registro-usuarios-screen/registro-usuarios-screen').then(
+            (m) => m.RegistroUsuariosScreen,
+          ),
+      }
     ],
   },
 

@@ -1,6 +1,4 @@
-import { Component, inject, OnInit, ViewChild } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatTableDataSource } from '@angular/material/table';
+import { Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { SHARED_IMPORTS } from '../../shared/shared.imports';
@@ -8,6 +6,8 @@ import { AuthService } from '../../services/auth-service';
 import { AdministradoresService } from '../../services/administradores-service';
 import { NotificationService } from '../../services/tools/notification-service';
 import { AdministradorApi } from '../../interfaces/usuarios.interfaces';
+import { EliminarUserModal } from '../../modals/eliminar-user-modal/eliminar-user-modal';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-admin-screen',
@@ -20,28 +20,26 @@ export class AdminScreen implements OnInit {
   private administradoresService = inject(AdministradoresService);
   private notificationService = inject(NotificationService);
   private router = inject(Router);
-
+  private dialog = inject(MatDialog);
   public name_user: string = '';
   public rol: string = '';
   public cargando: boolean = false;
 
-  public displayedColumns: string[] = [
-    'clave_admin',
-    'nombre',
-    'email',
-    'rfc',
-    'ocupacion',
-    'editar',
-    'eliminar',
-  ];
+  public administradores: AdministradorApi[] = [];
+  public pageSize = 5;
+  public pageIndex = 0;
 
-  public dataSource = new MatTableDataSource<AdministradorApi>([]);
+  public get totalPages(): number {
+    return Math.ceil(this.administradores.length / this.pageSize);
+  }
 
-  // La tabla está dentro de un @if, por eso el paginador se asigna cuando aparece en la vista
-  @ViewChild(MatPaginator) set paginator(paginator: MatPaginator | undefined) {
-    if (paginator) {
-      this.dataSource.paginator = paginator;
-    }
+  public get pages(): number[] {
+    return Array.from({ length: this.totalPages }, (_, index) => index);
+  }
+
+  public get administradoresPaginados(): AdministradorApi[] {
+    const start = this.pageIndex * this.pageSize;
+    return this.administradores.slice(start, start + this.pageSize);
   }
 
   ngOnInit(): void {
@@ -60,7 +58,8 @@ export class AdminScreen implements OnInit {
       .pipe(finalize(() => (this.cargando = false)))
       .subscribe({
         next: (response) => {
-          this.dataSource.data = response;
+          this.administradores = response;
+          this.pageIndex = 0;
           console.log('Lista de administradores:', response);
         },
         error: () =>
@@ -68,13 +67,47 @@ export class AdminScreen implements OnInit {
       });
   }
 
-  // Redirige al formulario de registro en modo edición para el administrador seleccionado
-  public goEditar(idUser: number): void {
-    this.router.navigate(['registro-usuarios', 'administrador', idUser]);
+  public cambiarTamanoPagina(value: string): void {
+    this.pageSize = Number(value);
+    this.pageIndex = 0;
   }
 
-  public delete(idUser: number): void {
-    // Pendiente: confirmar y llamar al servicio de eliminación
-    console.log('Eliminar administrador', idUser);
+  public cambiarPagina(pageIndex: number): void {
+    if (pageIndex >= 0 && pageIndex < this.totalPages) {
+      this.pageIndex = pageIndex;
+    }
+  }
+
+  // Redirige al formulario de registro en modo edición para el administrador seleccionado
+  public goEditar(id: number): void {
+    this.router.navigate(['/registro-usuarios', 'administrador', id]);
+  }
+
+  //Metodo para eliminar un administrador, se muestra una confirmación antes de eliminar
+  public delete(id: number): void {
+    // Se obtiene el ID del usuario en sesión, es decir, quien intenta eliminar al administrador
+    const idUserSession = Number(this.authService.getUserId());
+
+    // Si el usuario en sesión es el mismo que el administrador que se intenta eliminar, se muestra un error
+    if (idUserSession === id) {
+      this.notificationService.error('No puedes eliminar tu propia cuenta de administrador.');
+      return;
+    }
+
+    // Si el usuario en sesión es diferente al administrador que se intenta eliminar o es cualquier otro
+    const dialogRef = this.dialog.open(EliminarUserModal, {
+      data: { id: id, rol: 'administrador' }, // Se pasan valores a través del componente
+      height: '288px',
+      width: '328px',
+    });
+
+    // Después de cerrar el modal, se actualiza la lista de administradores
+    dialogRef.afterClosed().subscribe((result: any) => {
+      if (result?.isDelete) {
+        this.obtenerAdmins();
+      } else {
+        this.notificationService.error('Administrador no se ha podido eliminar.');
+      }
+    });
   }
 }

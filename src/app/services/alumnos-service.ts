@@ -125,4 +125,25 @@ export class AlumnosService {
       headers: this.getAuthHeaders(),
     });
   }
+
+  // Creamos la peticion GET para obtener los datos de un alumno por su id, esta funcion se llama desde e
+  public obtenerAlumnoPorId(id: number): Observable<any> {
+    return this.http.get<any>(`${environment.url_api}/alumnos/?id=${id}`, {
+      headers: this.getAuthHeaders(),
+    });
+  }
+
+  //Creamos la peticion PUT para actualizar los datos de un alumno por su id, esta funcion se llama desd
+  public actualizarAlumno(data: any): Observable<any> {
+    return this.http.put<any>(`${environment.url_api}/alumnos/`, data, {
+      headers: this.getAuthHeaders(),
+    });
+  }
+
+  //Creamos la peticion DELETE para eliminar un alumno por su id, esta funcion se llama desde el componente de registro-usuarios-screen cuando se elimina un alumno
+  public eliminarAlumno(id: number): Observable<any> {
+    return this.http.delete<any>(`${environment.url_api}/alumnos/?id=${id}`, {
+      headers: this.getAuthHeaders(),
+    });
+  }
 }

@@ -5,6 +5,8 @@ import { AlumnosService } from '../../services/alumnos-service';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { NotificationService } from '../../services/tools/notification-service';
+import { ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-registro-alumnos',
@@ -18,13 +20,15 @@ export class RegistroAlumnos implements OnInit {
   @Input() rol: string = '';
   @Input() datos_user: any = {};
 
-
   //Inyectar el servicio Location para poder regresar a la página anterior
   private location = inject(Location);
   //Inyectar el servicio de administradores para poder registrar y actualizar los datos del administrador
   private alumnosService = inject(AlumnosService);
   //Inyectar el servicio de notificaciones para mostrar mensajes al usuario
   private notificationService = inject(NotificationService);
+
+  private activatedRoute = inject(ActivatedRoute);
+  private router = inject(Router);
 
   public alumno: any = {};
   public errors: any = {};
@@ -39,7 +43,18 @@ export class RegistroAlumnos implements OnInit {
   constructor() {}
 
   ngOnInit(): void {
-    this.alumno = this.alumnosService.esquemaAlumno();
+    //Primero validamos si existe un rol y un ID, si es asi, estamos en modo de edición, si no, estamos en modo de registro
+    if (this.activatedRoute.snapshot.params['id'] !== undefined) {
+      this.editar = true;
+      //Asignamos a nuestra variable globarl el valor del ID que viene por la URL
+      this.idUser = this.activatedRoute.snapshot.params['id'];
+      //Al iniciar la vista asignamos los datos del user
+      this.alumno = this.datos_user;
+    } else {
+      //Si no hay ID, estamos en modo de registro, entonces inicializamos el objeto alumno con los datos del usuario
+      this.alumno = this.alumnosService.esquemaAlumno();
+      this.alumno.rol = this.rol;
+    }
     console.log('Datos del alumno:', this.alumno);
   }
 
@@ -100,7 +115,28 @@ export class RegistroAlumnos implements OnInit {
     );
   }
 
-  public actualizar(): void {}
+  public actualizar(): void {
+    // Lógica para validar si el usuario alumno trae datos o no en los campos del formulario
+    this.errors = {};
+    this.errors = this.alumnosService.validarAlumno(this.alumno, this.editar);
+    if (Object.keys(this.errors).length > 0) {
+      return;
+    }
+
+    // Llamamos a la funcion para actualizar al alumno, esta funcion se encuentra en el servicio de alumnos
+    this.alumnosService.actualizarAlumno(this.alumno).subscribe({
+      next: (response) => {
+        console.log('Respuesta del backend:', response);
+        this.notificationService.success('Alumno actualizado correctamente');
+        //Si se actualiza correctamente, redirigimos al listado de alumnos
+        this.router.navigate(['/alumnos']);
+      },
+      error: (error) => {
+        console.error('Error al actualizar el alumno:', error);
+        this.notificationService.error('Error al actualizar el alumno');
+      },
+    });
+  }
 
   public soloLetras(event: KeyboardEvent): void {
     const charCode = event.key.charCodeAt(0);

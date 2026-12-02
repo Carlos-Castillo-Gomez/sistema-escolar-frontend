@@ -6,6 +6,8 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { NotificationService } from '../../services/tools/notification-service';
+import { ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-registro-maestros',
@@ -26,6 +28,9 @@ export class RegistroMaestros implements OnInit {
   //Inyectar el servicio de notificaciones para mostrar mensajes al usuario
   private notificationService = inject(NotificationService);
 
+  private activatedRoute = inject(ActivatedRoute);
+  private router = inject(Router);
+
   public maestro: any = {};
   public errors: any = {};
   public editar: boolean = false;
@@ -38,12 +43,21 @@ export class RegistroMaestros implements OnInit {
   public inputType_1: string = 'password';
   public inputType_2: string = 'password';
 
-
   constructor() {}
 
   ngOnInit(): void {
-    this.maestro = this.maestrosService.esquemaMaestro();
-    this.materias = this.maestrosService.getMaterias();
+    //Primero validamos si existe un rol y un ID, si es asi, estamos en modo de edición, si no, estamos en modo de registro
+    if (this.activatedRoute.snapshot.params['id'] !== undefined) {
+      this.editar = true;
+      //Asignamos a nuestra variable globarl el valor del ID que viene por la URL
+      this.idUser = this.activatedRoute.snapshot.params['id'];
+      //Al iniciar la vista asignamos los datos del user
+      this.maestro = this.datos_user;
+    } else {
+      //Si no hay ID, estamos en modo de registro, entonces inicializamos el objeto maestro con los datos del usuario
+      this.maestro = this.maestrosService.esquemaMaestro();
+      this.maestro.rol = this.rol;
+    }
     console.log('Datos del maestro:', this.maestro);
   }
 
@@ -121,7 +135,28 @@ export class RegistroMaestros implements OnInit {
     );
   }
 
-  public actualizar(): void {}
+  public actualizar(): void {
+    // Lógica para validar si el usuario maestro trae datos o no en los campos del formulario
+    this.errors = {};
+    this.errors = this.maestrosService.validarMaestro(this.maestro, this.editar);
+    if (Object.keys(this.errors).length > 0) {
+      return;
+    }
+
+    // Llamamos a la funcion para actualizar al maestro, esta funcion se encuentra en el servicio de maestros
+    this.maestrosService.actualizarMaestro(this.maestro).subscribe({
+      next: (response) => {
+        console.log('Respuesta del backend:', response);
+        this.notificationService.success('Maestro actualizado correctamente');
+        //Si se actualiza correctamente, redirigimos al listado de maestros
+        this.router.navigate(['/maestros']);
+      },
+      error: (error) => {
+        console.error('Error al actualizar el maestro:', error);
+        this.notificationService.error('Error al actualizar el maestro');
+      },
+    });
+  }
 
   public soloLetras(event: KeyboardEvent): void {
     const charCode = event.key.charCodeAt(0);

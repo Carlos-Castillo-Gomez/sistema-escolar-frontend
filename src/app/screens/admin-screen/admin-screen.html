@@ -16,67 +16,82 @@
     @if (cargando) {
       <!-- Mientras se obtienen los datos del backend -->
       <div class="alert alert-info" role="status">Cargando administradores...</div>
-    } @else if (dataSource.data.length > 0) {
+    } @else if (administradores.length > 0) {
       <!-- Si la tabla contiene registros se muestran todos los datos -->
-      <div class="table-scroll-wrapper">
-        <div class="mat-elevation-z8">
-          <table mat-table [dataSource]="dataSource">
-            <ng-container matColumnDef="clave_admin">
-              <th mat-header-cell *matHeaderCellDef>Clave Admin</th>
-              <td mat-cell *matCellDef="let element">{{ element.clave_admin }}</td>
-            </ng-container>
+      <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+          <thead class="table-primary">
+            <tr>
+              <th scope="col">Clave Admin</th>
+              <th scope="col">Nombre completo</th>
+              <th scope="col">Email</th>
+              <th scope="col">RFC</th>
+              <th scope="col">Ocupación</th>
+              <th scope="col" class="text-center">Editar</th>
+              <th scope="col" class="text-center">Eliminar</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (element of administradoresPaginados; track element.id) {
+              <tr>
+                <td>{{ element.clave_admin }}</td>
+                <td>{{ element.user.first_name }} {{ element.user.last_name }}</td>
+                <td>{{ element.user.email }}</td>
+                <td>{{ element.rfc }}</td>
+                <td>{{ element.ocupacion }}</td>
+                <td class="text-center">
+                  <button type="button" class="btn btn-link p-0" aria-label="Editar administrador"
+                    (click)="goEditar(element.id)">
+                    <i class="bi bi-pencil-square"></i>
+                  </button>
+                </td>
+                <td class="text-center">
+                  <button type="button" class="btn btn-link p-0" aria-label="Eliminar administrador"
+                    (click)="delete(element.id)">
+                    <i class="bi bi-trash3-fill"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
 
-            <ng-container matColumnDef="nombre">
-              <th mat-header-cell *matHeaderCellDef>Nombre Completo</th>
-              <td mat-cell *matCellDef="let element">{{ element.user.first_name }} {{ element.user.last_name }}</td>
-            </ng-container>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <label class="d-flex align-items-center gap-2">
+          Registros por página
+          <select #tamanoPagina class="form-select form-select-sm w-auto" [value]="pageSize"
+            (change)="cambiarTamanoPagina(tamanoPagina.value)">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20">20</option>
+          </select>
+        </label>
 
-            <ng-container matColumnDef="email">
-              <th mat-header-cell *matHeaderCellDef>Email</th>
-              <td mat-cell *matCellDef="let element">{{ element.user.email }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="rfc">
-              <th mat-header-cell *matHeaderCellDef>RFC</th>
-              <td mat-cell *matCellDef="let element">{{ element.rfc }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="ocupacion">
-              <th mat-header-cell *matHeaderCellDef>Ocupación</th>
-              <td mat-cell *matCellDef="let element">{{ element.ocupacion }}</td>
-            </ng-container>
-
-            <!-- Acciones: se usan botones para que sean accesibles con teclado -->
-            <ng-container matColumnDef="editar">
-              <th mat-header-cell *matHeaderCellDef class="text-center">Editar</th>
-              <td mat-cell *matCellDef="let element" class="td-editar">
-                <button type="button" class="btn btn-link p-0" aria-label="Editar administrador"
-                  (click)="goEditar(element.id)">
-                  <i class="bi bi-pencil-square"></i>
+        <nav aria-label="Paginación de administradores">
+          <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" [class.disabled]="pageIndex === 0">
+              <button type="button" class="page-link" aria-label="Página anterior"
+                [disabled]="pageIndex === 0" (click)="cambiarPagina(pageIndex - 1)">
+                Anterior
+              </button>
+            </li>
+            @for (page of pages; track page) {
+              <li class="page-item" [class.active]="pageIndex === page">
+                <button type="button" class="page-link" [attr.aria-current]="pageIndex === page ? 'page' : null"
+                  (click)="cambiarPagina(page)">
+                  {{ page + 1 }}
                 </button>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="eliminar">
-              <th mat-header-cell *matHeaderCellDef class="text-center">Eliminar</th>
-              <td mat-cell *matCellDef="let element" class="td-eliminar">
-                <button type="button" class="btn btn-link p-0" aria-label="Eliminar administrador"
-                  (click)="delete(element.id)">
-                  <i class="bi bi-trash3-fill"></i>
-                </button>
-              </td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-          </table>
-        </div>
-
-        <mat-paginator
-          [pageSizeOptions]="[5, 10, 20]"
-          showFirstLastButtons
-          aria-label="Seleccionar página de administradores">
-        </mat-paginator>
+              </li>
+            }
+            <li class="page-item" [class.disabled]="pageIndex >= totalPages - 1">
+              <button type="button" class="page-link" aria-label="Página siguiente"
+                [disabled]="pageIndex >= totalPages - 1" (click)="cambiarPagina(pageIndex + 1)">
+                Siguiente
+              </button>
+            </li>
+          </ul>
+        </nav>
       </div>
     } @else {
       <!-- Esto se muestra cuando no hay datos -->

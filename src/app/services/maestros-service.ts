@@ -147,4 +147,25 @@ export class MaestrosService {
       headers: this.getAuthHeaders(),
     });
   }
+
+  // Creamos la peticion GET para obtener los datos de un maestro por su id, esta funcion se llama desde e
+  public obtenerMaestroPorId(id: number): Observable<any> {
+    return this.http.get<any>(`${environment.url_api}/maestros/?id=${id}`, {
+      headers: this.getAuthHeaders(),
+    });
+  }
+
+  //Creamos la peticion PUT para actualizar los datos de un maestro por su id, esta funcion se llama desd
+  public actualizarMaestro(data: any): Observable<any> {
+    return this.http.put<any>(`${environment.url_api}/maestros/`, data, {
+      headers: this.getAuthHeaders(),
+    });
+  }
+
+  //Creamos la peticion DELETE para eliminar un maestro por su id, esta funcion se llama desde el componente de eliminar-user-modal
+  public eliminarMaestro(id: number): Observable<any> {
+    return this.http.delete<any>(`${environment.url_api}/maestros/?id=${id}`, {
+      headers: this.getAuthHeaders(),
+    });
+  }
 }

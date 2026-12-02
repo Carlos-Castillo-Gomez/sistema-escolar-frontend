@@ -119,4 +119,23 @@ export class AdministradoresService {
     return this.http.get<any>(`${environment.url_api}/lista-admins/`, {headers: this.getAuthHeaders()});
   }
 
+  // Creamos la peticion GET para obtener los datos de un administrador por su id, esta funcion se llama desde el componente de registro-usuarios-screen cuando se edita un administrador
+  public obtenerAdminPorId(id: number): Observable <any> {
+    return this.http.get<any>(`${environment.url_api}/admin/?id=${id}`, {headers: this.getAuthHeaders()});
+  }
+
+  //Creamos la peticion PUT para actualñizar los datos de un administrador por su id, esta funcion se llama desde el componente de registro-usuarios-screen cuando se edita un administrador
+  public actualizarAdmin(data: any): Observable <any> {
+    return this.http.put<any>(`${environment.url_api}/admin/`, data, {headers: this.getAuthHeaders()});
+  }
+
+  // Creamos la peticion DELETE para eliminar un administrador por su id, esta funcion se llama desde el modal de eliminar-user-modal cuando se confirma la eliminacion de un administrador
+  public eliminarAdmin(id: number): Observable <any> {
+    return this.http.delete<any>(`${environment.url_api}/admin/?id=${id}`, {headers: this.getAuthHeaders()});
+  }
+
+  // Creamos la peticion PATH para cambiar el estado del usuario a inactivo, esta funcion se llamara en el metodo eliminarUser() dentro del modal eliminar-user-modal.ts
+  public desactivarAdmin(id: number): Observable <any> {
+    return this.http.patch<any>(`${environment.url_api}/admin/?id=${id}`, { id }, {headers: this.getAuthHeaders()});
+  }
 }

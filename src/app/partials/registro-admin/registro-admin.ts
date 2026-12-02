@@ -5,6 +5,9 @@ import { AdministradoresService } from '../../services/administradores-service';
 //Importar la interfaz de datos del administrador
 import { DatosAdministrador } from '../../interfaces/usuarios.interfaces';
 import { NotificationService } from '../../services/tools/notification-service';
+import { ActivatedRoute } from '@angular/router';
+import { Router } from '@angular/router';
+
 
 @Component({
   selector: 'app-registro-admin',
@@ -24,6 +27,10 @@ export class RegistroAdmin implements OnInit {
   private administradoresService = inject(AdministradoresService);
   //Inyectar el servicio de notificaciones para mostrar mensajes al usuario
   private notificationService = inject(NotificationService);
+  //Inyectar private activatedRoute para obtener el id del usuario a editar
+  private activatedRoute = inject(ActivatedRoute);
+
+  private router = inject(Router);
 
   //Declarar las variables para el formulario de registro
   public admin: any = {};
@@ -40,6 +47,18 @@ export class RegistroAdmin implements OnInit {
   constructor() { }
 
   ngOnInit(): void {
+    //Primero validamos si existe un rol y un ID, si es asi, estamos en modo de edición, si no, estamos en modo de registro
+    if(this.activatedRoute.snapshot.params['id'] !== undefined) {
+      this.editar = true;
+      //Asignamos a nuestra variable globarl el valor del ID que viene por la URL
+      this.idUser = this.activatedRoute.snapshot.params['id'];
+      //Al iniciar la vista asignamos los datos del user
+      this.admin = this.datos_user;
+    }else{
+      //Si no hay ID, estamos en modo de registro, entonces inicializamos el objeto admin con los datos del usuario
+      this.admin = this.administradoresService.esquemaAdmin();
+      this.admin.rol = this.rol;
+    }
     //Si el rol es administrador, se inicializa el objeto admin con los datos del usuario
     this.admin = this.administradoresService.esquemaAdmin();
     console.log('Datos del administrador:', this.admin);
@@ -111,6 +130,26 @@ export class RegistroAdmin implements OnInit {
   }
 
   public actualizar(){
+    // Lógica para validar si el usuario administrador trae datos o no en los campos del formulario
+    this.errors = {};
+    this.errors = this.administradoresService.validarAdmin(this.admin, this.editar);
+    if (Object.keys(this.errors).length > 0) {
+      return;
+    }
+
+    // Llamamos a la funcion para actualizar al administrador, esta funcion se encuentra en el servicio de administradores
+    this.administradoresService.actualizarAdmin(this.admin).subscribe({
+      next: (response) => {
+        console.log('Respuesta del backend:', response);
+        this.notificationService.success('Administrador actualizado correctamente');
+        //Si se actualiza correctamente, redirigimos al listado de administradores
+        this.router.navigate(['/administrador']);
+      },
+      error: (error) => {
+        console.error('Error al actualizar el administrador:', error);
+        this.notificationService.error('Error al actualizar el administrador');
+      }
+    });
 
   }
 
