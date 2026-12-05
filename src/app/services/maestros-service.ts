@@ -54,7 +54,7 @@ export class MaestrosService {
       rfc: '',
       cubiculo: '',
       area_investigacion: '',
-      materias_array: [], // Aquí se guardarán las materias seleccionadas
+      materias_json: [], // Aquí se guardarán las materias seleccionadas
     };
   }
 
@@ -157,7 +157,11 @@ export class MaestrosService {
 
   //Creamos la peticion PUT para actualizar los datos de un maestro por su id, esta funcion se llama desd
   public actualizarMaestro(data: any): Observable<any> {
-    return this.http.put<any>(`${environment.url_api}/maestros/`, data, {
+    const payload = {
+      ...data,
+      materias_array: data.materias_json,
+    };
+    return this.http.put<any>(`${environment.url_api}/maestros/`, payload, {
       headers: this.getAuthHeaders(),
     });
   }

@@ -124,7 +124,7 @@ export class AdministradoresService {
     return this.http.get<any>(`${environment.url_api}/admin/?id=${id}`, {headers: this.getAuthHeaders()});
   }
 
-  //Creamos la peticion PUT para actualñizar los datos de un administrador por su id, esta funcion se llama desde el componente de registro-usuarios-screen cuando se edita un administrador
+  //Creamos la peticion PUT para actualizar los datos de un administrador por su id, esta funcion se llama desde el componente de registro-usuarios-screen cuando se edita un administrador
   public actualizarAdmin(data: any): Observable <any> {
     return this.http.put<any>(`${environment.url_api}/admin/`, data, {headers: this.getAuthHeaders()});
   }

@@ -87,7 +87,8 @@ export class RegistroUsuariosScreen implements OnInit {
           this.user.email = response.user?.email || response.email;
 
           //Establecer el tipo de usuario para mostrar el formulario correspondiente
-          this.user.tipo_user = 'administrador';
+          this.user.tipo_usuario = this.rol;
+          this.tipo_user = this.rol;
           //Activar el formulario de administrador
           this.isAdmin = true;
         },
@@ -110,7 +111,8 @@ export class RegistroUsuariosScreen implements OnInit {
           this.user.email = response.user?.email || response.email;
 
           //Establecer el tipo de usuario para mostrar el formulario correspondiente
-          this.user.tipo_user = 'alumno';
+          this.user.tipo_usuario = this.rol;
+          this.tipo_user = this.rol;
           //Activar el formulario de alumno
           this.isAlumno = true;
         },
@@ -133,7 +135,8 @@ export class RegistroUsuariosScreen implements OnInit {
           this.user.email = response.user?.email || response.email;
 
           //Establecer el tipo de usuario para mostrar el formulario correspondiente
-          this.user.tipo_user = 'maestro';
+          this.user.tipo_usuario = this.rol;
+          this.tipo_user = this.rol;
           //Activar el formulario de maestro
           this.isMaestro = true;
         },

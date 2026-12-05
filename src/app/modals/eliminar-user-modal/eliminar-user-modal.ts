@@ -43,6 +43,7 @@ export class EliminarUserModal implements OnInit {
         },
         error: (error) => {
           console.error('Error al desactivar administrador:', error);
+          this.notificationService.error('No se pudo desactivar el administrador');
         }
       });
 
@@ -56,6 +57,7 @@ export class EliminarUserModal implements OnInit {
         },
         error: (error) => {
           console.error('Error al eliminar maestro:', error);
+          this.notificationService.error('No se pudo eliminar el maestro');
         }
       });
 
@@ -69,6 +71,7 @@ export class EliminarUserModal implements OnInit {
         },
         error: (error) => {
           console.error('Error al eliminar alumno:', error);
+          this.notificationService.error('No se pudo eliminar al alumno');
         }
       });
     }

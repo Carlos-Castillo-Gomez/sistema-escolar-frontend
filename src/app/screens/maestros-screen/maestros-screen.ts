@@ -120,23 +120,17 @@ export class MaestrosScreen implements OnInit {
     this.router.navigate(['/registro-usuarios', 'maestro', id]);
   }
 
-  public delete(idUser: number) {
-    // Se obtiene el ID del usuario en sesión, es decir, quien intenta eliminar al maestro
-    const idUserSession = Number(this.authService.getUserId());
-    // ---------- Pero el parámetro idUser (el de la función) es el ID del maestro que se quiere eliminar
-    // Administrador puede eliminar cualquier maestro
-    // Maestro solo puede eliminar su propio registro
-    if (this.rol === 'administrador' || (this.rol === 'maestro' && idUserSession === idUser)) {
-      //Si es administrador o es maestro, es decir, cumple la condición, se puede eliminar
+  public delete(idMaestro: number) {
+    if (this.rol === 'administrador' || this.rol === 'maestro') {
       const dialogRef = this.dialog.open(EliminarUserModal, {
-        data: { id: idUser, rol: 'maestro' }, //Se pasan valores a través del componente
+        data: { id: idMaestro, rol: 'maestro' },
         height: '288px',
         width: '328px',
       });
 
       //Después de cerrar el modal, se actualiza la lista de maestros para reflejar los cambios
       dialogRef.afterClosed().subscribe((result) => {
-        if (result.isDelete) {
+        if (result?.isDelete) {
           this.obtenerMaestros();
         } else {
           this.notificationService.error('Maestro no se ha podido eliminar.');

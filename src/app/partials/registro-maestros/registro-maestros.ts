@@ -46,6 +46,8 @@ export class RegistroMaestros implements OnInit {
   constructor() {}
 
   ngOnInit(): void {
+    this.materias = this.maestrosService.getMaterias();
+
     //Primero validamos si existe un rol y un ID, si es asi, estamos en modo de edición, si no, estamos en modo de registro
     if (this.activatedRoute.snapshot.params['id'] !== undefined) {
       this.editar = true;
@@ -53,6 +55,28 @@ export class RegistroMaestros implements OnInit {
       this.idUser = this.activatedRoute.snapshot.params['id'];
       //Al iniciar la vista asignamos los datos del user
       this.maestro = this.datos_user;
+      const materiasGuardadas = this.maestro.materias_json ?? this.maestro.materias_array;
+      if (typeof materiasGuardadas === 'string' && !materiasGuardadas.trim()) {
+        this.maestro.materias_json = [];
+      } else if (typeof materiasGuardadas === 'string') {
+        try {
+          const parsedMaterias: unknown = JSON.parse(materiasGuardadas);
+          if (Array.isArray(parsedMaterias)) {
+            this.maestro.materias_json = parsedMaterias;
+          } else {
+            this.notificationService.error('No se pudieron cargar las materias del maestro');
+            this.maestro.materias_json = [];
+          }
+        } catch (error) {
+          console.error('No se pudieron interpretar las materias del maestro:', error);
+          this.notificationService.error('No se pudieron cargar las materias del maestro');
+          this.maestro.materias_json = [];
+        }
+      } else if (Array.isArray(materiasGuardadas)) {
+        this.maestro.materias_json = materiasGuardadas;
+      } else {
+        this.maestro.materias_json = [];
+      }
     } else {
       //Si no hay ID, estamos en modo de registro, entonces inicializamos el objeto maestro con los datos del usuario
       this.maestro = this.maestrosService.esquemaMaestro();

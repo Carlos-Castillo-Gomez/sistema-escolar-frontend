@@ -51,16 +51,15 @@ export class RegistroAdmin implements OnInit {
     if(this.activatedRoute.snapshot.params['id'] !== undefined) {
       this.editar = true;
       //Asignamos a nuestra variable globarl el valor del ID que viene por la URL
-      this.idUser = this.activatedRoute.snapshot.params['id'];
+      this.idUser = Number(this.activatedRoute.snapshot.params['id']);
       //Al iniciar la vista asignamos los datos del user
       this.admin = this.datos_user;
+      this.admin.id = this.idUser;
     }else{
       //Si no hay ID, estamos en modo de registro, entonces inicializamos el objeto admin con los datos del usuario
       this.admin = this.administradoresService.esquemaAdmin();
       this.admin.rol = this.rol;
     }
-    //Si el rol es administrador, se inicializa el objeto admin con los datos del usuario
-    this.admin = this.administradoresService.esquemaAdmin();
     console.log('Datos del administrador:', this.admin);
   }
 

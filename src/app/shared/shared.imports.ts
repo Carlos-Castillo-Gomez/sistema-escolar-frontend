@@ -76,6 +76,7 @@ export const SHARED_IMPORTS = [
   MatTableModule,
   MatPaginatorModule,
   MatSortModule,
+  MatDialogModule,
 
   /* Third-party */
   NgxMaskDirective,

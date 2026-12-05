@@ -122,22 +122,27 @@ export class AlumnosScreen implements OnInit {
     this.router.navigate(['/registro-usuarios', 'alumno', id]);
   }
 
-  public delete(idUser: number) {
+  public delete(idAlumno: number) {
     // Se obtiene el ID del usuario en sesión, es decir, quien intenta eliminar al alumno
     const idUserSession = Number(this.authService.getUserId());
-    // ---------- Pero el parámetro idUser (el de la función) es el ID del alumno que se quiere eliminar
-    // Administrador puede eliminar cualquier alumno
+    const alumno = this.dataSource.data.find((item) => item.id === idAlumno);
+    const idUserAlumno = alumno?.user.id;
+    // Administrador y maestro pueden eliminar cualquier alumno
     // Alumno solo puede eliminar su propio registro
-    if (this.rol === 'administrador' || (this.rol === 'alumno' && idUserSession === idUser)) {
+    if (
+      this.rol === 'administrador' ||
+      this.rol === 'maestro' ||
+      (this.rol === 'alumno' && idUserSession === idUserAlumno)
+    ) {
       //Si es administrador o es alumno, es decir, cumple la condición, se puede eliminar
       const dialogRef = this.dialog.open(EliminarUserModal, {
-        data: { id: idUser, rol: 'alumno' }, //Se pasan valores a través del componente
+        data: { id: idAlumno, rol: 'alumno' }, //Se pasan valores a través del componente
         height: '288px',
         width: '328px',
       });
       //Después de cerrar el modal, se actualiza la lista de alumnos para reflejar los cambios
       dialogRef.afterClosed().subscribe((result) => {
-        if (result.isDelete) {
+        if (result?.isDelete) {
           this.obtenerAlumnos();
         } else {
           this.notificationService.error('Alumno no se ha podido eliminar.');
