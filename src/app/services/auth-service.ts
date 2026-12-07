@@ -214,4 +214,9 @@ export class AuthService {
   canSeeRegisterItem(): boolean {
     return this.isAdmin() || this.isTeacher();
   }
+
+  // Las gráficas son estadísticas del sistema: solo administradores y maestros
+  canSeeGraphsItem(): boolean {
+    return this.isAdmin() || this.isTeacher();
+  }
 }

@@ -65,6 +65,9 @@
             <span>Alumnos</span>
           </a>
         </li>
+      }
+
+      @if (canSeeGraphsItem()) {
         <li>
           <a routerLink="/graficas" routerLinkActive="active" (click)="closeSidebar()">
             <mat-icon>bar_chart</mat-icon>

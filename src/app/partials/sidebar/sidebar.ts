@@ -80,4 +80,8 @@ export class SidebarComponent implements OnInit {
     this.closeSidebar();
     this.router.navigate(['/login']);
   }
+
+  canSeeGraphsItem(): boolean {
+    return this.authService.canSeeGraphsItem();
+  }
 }

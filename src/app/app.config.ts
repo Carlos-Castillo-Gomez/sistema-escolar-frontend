@@ -10,6 +10,7 @@ import { provideNgxMask } from 'ngx-mask';
 //import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { getSpanishPaginatorIntl } from './shared/spanish-paginator-intl';
+import { provideCharts, withDefaultRegisterables } from 'ng2-charts';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -22,7 +23,7 @@ export const appConfig: ApplicationConfig = {
     // al momento de crear los formularios
     provideNgxMask(),
     // Registramos globalmente los charts para las graficas
-    //provideCharts(withDefaultRegisterables()),
+    provideCharts(withDefaultRegisterables()),
     // Configuración para el paginator en idioma español
     { provide: MatPaginatorIntl, useValue: getSpanishPaginatorIntl() },
   ],

@@ -33,6 +33,13 @@ export const routes: Routes = [
           import('./screens/registro-usuarios-screen/registro-usuarios-screen').then(
             (m) => m.RegistroUsuariosScreen,
           ),
+      },
+      {
+
+        path: 'graficas',
+        canActivate: [authGuard],
+        data: { expectedRoles: ['administrador', 'maestro'] },
+        loadComponent: () => import('./screens/graficas-screen/graficas-screen').then(m => m.GraficasScreen),
       }
     ],
   },
